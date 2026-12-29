@@ -1,0 +1,87 @@
+name: Bitrix Cache
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - php: '8.3'
+            deps: lowest
+            cache: ''
+          - php: '8.3'
+            deps: latest
+            cache: ''
+          - php: '8.3'
+            deps: lowest
+            cache: '^7.4.27'
+          - php: '8.4'
+            deps: lowest
+            cache: ''
+          - php: '8.4'
+            deps: latest
+            cache: ''
+          - php: '8.4'
+            deps: lowest
+            cache: '^7.4.27'
+          - php: '8.4'
+            deps: latest
+            cache: '^7.4.27'
+          - php: '8.4'
+            deps: lowest
+            cache: '8.1.*'
+          - php: '8.4'
+            deps: lowest
+            cache: '^8.2.2'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --strict
+      # No security blocking: an advisory on the lowest allowed version must fail composer audit.
+      # --with selects one symfony/cache branch without changing the constraints of composer.json.
+      - env:
+          COMPOSER_NO_SECURITY_BLOCKING: '1'
+          DEPS: ${{ matrix.deps }}
+          CACHE: ${{ matrix.cache }}
+        run: |
+          args=(--no-interaction --prefer-dist --no-audit)
+          if [ "$DEPS" = lowest ]; then args+=(--prefer-lowest --prefer-stable); fi
+          if [ -n "$CACHE" ]; then args+=(--with "symfony/cache:$CACHE"); fi
+          composer update "${args[@]}"
+      - run: composer check-platform-reqs
+      - run: composer dump-autoload --optimize --strict-psr
+      - run: composer audit
+      - run: find src tests examples -type f \( -name '*.php' -o -name '*.stub' \) -print0 | xargs -0 -n1 php -l
+      - name: Forbidden constructs in src
+        run: |
+          if grep -rnE '\b(unserialize|eval|assert|create_function|exec|shell_exec|system|passthru|proc_open|popen)\s*\(|\b(include|include_once|require|require_once)\b[[:space:](]' src; then
+            echo 'Forbidden construct found in src' >&2
+            exit 1
+          fi
+      - run: composer test
+      - run: composer analyse
+      - run: composer rector:check
+      - run: composer install --no-dev --no-interaction
+      - run: php examples/storefront/run.php
+
+  psr-log:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        psr-log: ['1.1.*', '2.0.*', '3.0.*']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - run: composer update --no-interaction --prefer-dist --with 'psr/log:${{ matrix.psr-log }}'
+      - run: composer test

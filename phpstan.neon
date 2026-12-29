@@ -1,0 +1,15 @@
+parameters:
+    level: 6
+    phpVersion: 80300
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+        - tests
+        - examples
+    # The stand-ins mirror Bitrix classes; bitrix.stub describes them for the analysis.
+    excludePaths:
+        analyseAndScan:
+            - tests/Fixtures/BitrixRuntimeStub.php
+            - examples/storefront/support/bitrix.php
+    scanFiles:
+        - tests/Fixtures/bitrix.stub

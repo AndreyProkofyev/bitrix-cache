@@ -1,0 +1,52 @@
+<?php
+
+namespace Bitrix\Main {
+    class EventManager {
+        /** @var list<array{module: string, event: string, callback: callable}> */
+        public array $handlers = [];
+        public static function getInstance(): self {}
+        public static function reset(): void {}
+        public function addEventHandler(string $fromModuleId, string $eventType, callable $callback, mixed $includeFile = false, int $sort = 100): int {}
+        public function removeEventHandler(string $fromModuleId, string $eventType, int $iEventHandlerKey): bool {}
+        public function addEventHandlerCompatible(string $fromModuleId, string $eventType, callable $callback, mixed $includeFile = false, int $sort = 100): int {}
+        public function dispatch(string $fromModuleId, string $eventType, mixed ...$args): void {}
+    }
+    class Loader {
+        public static function includeModule(string $moduleName): bool {}
+    }
+}
+
+namespace Bitrix\Main\DI {
+    class ServiceLocator {
+        public static function getInstance(): self {}
+        public static function reset(): void {}
+        /** @param array{className?: string, constructor?: \Closure} $configuration */
+        public function addInstanceLazy(string $id, array $configuration): void {}
+        public function get(string $id): mixed {}
+    }
+}
+
+namespace {
+    class CIBlockResult {
+        /** @return array{ID: string, CODE: string, IBLOCK_TYPE_ID: string}|false */
+        public function Fetch(): array|false {}
+    }
+    class CIBlock {
+        /** @var list<int> */
+        public static array $clearedTags = [];
+        /** @var list<int> */
+        public static array $registeredTags = [];
+        public static bool $failOnClear = false;
+        public static function reset(): void {}
+        public static function enableClearTagCache(): void {}
+        public static function disableClearTagCache(): void {}
+        public static function clearIblockTagCache(int $iblock_id): void {}
+        public static function isEnabledClearTagCache(): bool {}
+        public static function registerWithTagCache(int $iblock_id): void {}
+        /**
+         * @param array<string, string> $arOrder
+         * @param array<string, mixed> $arFilter
+         */
+        public static function GetList(array $arOrder = [], array $arFilter = []): CIBlockResult {}
+    }
+}
