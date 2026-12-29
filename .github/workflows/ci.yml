@@ -37,7 +37,7 @@ jobs:
             deps: lowest
             cache: '^8.2.2'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -77,7 +77,7 @@ jobs:
       matrix:
         psr-log: ['1.1.*', '2.0.*', '3.0.*']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
